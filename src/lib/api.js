@@ -65,6 +65,16 @@ export const api = {
 
   verifyCheckout: (sessionId) => request(`/checkout/session/${sessionId}`),
 
+  // Google Auth
+  googleLogin: (credential) =>
+    request('/auth/google', { method: 'POST', body: JSON.stringify({ credential }) }),
+
+  // Orders
+  getOrders: () => request('/orders'),
+  getAllOrders: () => request('/orders/all'),
+  updateOrderStatus: (id, status) =>
+    request(`/orders/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) }),
+
   // Admin
   getQuotes: () => request('/quotes'),
   updateQuoteStatus: (id, status) =>

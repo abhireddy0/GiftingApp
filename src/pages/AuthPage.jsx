@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useNavigate, Navigate } from 'react-router-dom';
 import {
@@ -13,6 +13,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { api } from '../lib/api';
 import toast from 'react-hot-toast';
 
 export default function AuthPage() {
@@ -29,7 +30,35 @@ export default function AuthPage() {
     confirmPassword: '',
   });
   const navigate = useNavigate();
-  const { user, loading: authLoading, login, register } = useAuth();
+  const { user, loading: authLoading, login, register, setUserAndTokens } = useAuth();
+
+  // Google Sign-In callback
+  useEffect(() => {
+    window.handleGoogleLogin = async (response) => {
+      setLoading(true);
+      try {
+        const data = await api.googleLogin(response.credential);
+        setUserAndTokens(data);
+        toast.success('Google login successful! Redirecting...');
+        setTimeout(() => navigate('/home'), 1000);
+      } catch (err) {
+        toast.error(err.message || 'Google login failed');
+      } finally {
+        setLoading(false);
+      }
+    };
+    return () => { delete window.handleGoogleLogin; };
+  }, [navigate, setUserAndTokens]);
+
+  // Load Google Identity Services script
+  useEffect(() => {
+    if (document.getElementById('google-gsi-script')) return;
+    const script = document.createElement('script');
+    script.id = 'google-gsi-script';
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    document.head.appendChild(script);
+  }, []);
 
   // If already logged in, redirect to home
   if (authLoading) return null;
@@ -178,6 +207,28 @@ export default function AuthPage() {
                   >
                     Sign In <ArrowRight size={16} />
                   </button>
+
+                  <div className="relative my-2">
+                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                    <div className="relative flex justify-center text-xs"><span className="px-3 bg-white text-slate-400 font-medium">or continue with</span></div>
+                  </div>
+
+                  <div
+                    id="g_id_onload"
+                    data-client_id={import.meta.env.VITE_GOOGLE_CLIENT_ID}
+                    data-callback="handleGoogleLogin"
+                    data-auto_prompt="false"
+                  />
+                  <div
+                    className="g_id_signin flex justify-center"
+                    data-type="standard"
+                    data-shape="rectangular"
+                    data-theme="outline"
+                    data-text="signin_with"
+                    data-size="large"
+                    data-logo_alignment="left"
+                    data-width="350"
+                  />
                 </motion.form>
               ) : (
                 <motion.form
@@ -291,6 +342,22 @@ export default function AuthPage() {
                   >
                     Create Account <ArrowRight size={16} />
                   </button>
+
+                  <div className="relative my-2">
+                    <div className="absolute inset-0 flex items-center"><div className="w-full border-t border-slate-200" /></div>
+                    <div className="relative flex justify-center text-xs"><span className="px-3 bg-white text-slate-400 font-medium">or continue with</span></div>
+                  </div>
+
+                  <div
+                    className="g_id_signin flex justify-center"
+                    data-type="standard"
+                    data-shape="rectangular"
+                    data-theme="outline"
+                    data-text="signup_with"
+                    data-size="large"
+                    data-logo_alignment="left"
+                    data-width="350"
+                  />
                 </motion.form>
               )}
             </AnimatePresence>

@@ -23,6 +23,7 @@ const productSchema = new mongoose.Schema({
   description: { type: String, trim: true },
   img: { type: String, required: true },
   cloudinaryId: { type: String },
+  stock: { type: Number, default: 100, min: 0 },
 }, { timestamps: true });
 
 productSchema.index({ category: 1 });

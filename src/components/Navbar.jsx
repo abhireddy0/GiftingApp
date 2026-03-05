@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Package, Menu, X, User, ShoppingBag, LogOut, ChevronDown, Shield } from 'lucide-react';
+import { Package, Menu, X, User, ShoppingBag, LogOut, ChevronDown, Shield, ClipboardList } from 'lucide-react';
 import GetQuoteModal from './GetQuoteModal';
 import { useKit } from '../context/KitContext';
 import { useAuth } from '../context/AuthContext';
@@ -15,7 +15,7 @@ const Navbar = () => {
   const { totalItems, isQuoteOpen, quoteProductName, openQuote, closeQuote } = useKit();
   const { user, logout } = useAuth();
 
-  const hasDarkHero = ['/', '/home', '/products', '/about', '/contact', '/kit-builder'].includes(location.pathname);
+  const hasDarkHero = ['/', '/home', '/products', '/about', '/contact', '/kit-builder', '/orders'].includes(location.pathname);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -124,6 +124,13 @@ const Navbar = () => {
                         <p className="text-sm font-bold text-slate-900">{user.name}</p>
                         <p className="text-xs text-slate-500">{user.email}</p>
                       </div>
+                      <Link
+                        to="/orders"
+                        onClick={() => setShowUserMenu(false)}
+                        className="w-full px-4 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50 flex items-center gap-2 transition-colors"
+                      >
+                        <ClipboardList size={14} /> My Orders
+                      </Link>
                       {user.role === 'admin' && (
                         <Link
                           to="/admin"
@@ -201,6 +208,15 @@ const Navbar = () => {
                     {link.name}
                   </Link>
                 ))}
+                {user && (
+                  <Link
+                    to="/orders"
+                    className="text-slate-600 font-medium hover:text-teal-600 flex items-center gap-2"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    <ClipboardList size={16} /> My Orders
+                  </Link>
+                )}
                 {user?.role === 'admin' && (
                   <Link
                     to="/admin"

@@ -76,6 +76,55 @@ router.post('/refresh', async (req, res) => {
   }
 });
 
+// POST /api/auth/google - Google OAuth
+router.post('/google', async (req, res) => {
+  try {
+    const { credential } = req.body;
+    if (!credential) {
+      return res.status(400).json({ error: 'No credential provided' });
+    }
+
+    // Decode Google JWT (header.payload.signature)
+    const payload = JSON.parse(Buffer.from(credential.split('.')[1], 'base64').toString());
+    const { sub: googleId, email, name, picture } = payload;
+
+    // Verify the token audience matches our client ID
+    if (payload.aud !== process.env.GOOGLE_CLIENT_ID) {
+      return res.status(401).json({ error: 'Invalid Google token' });
+    }
+
+    // Check if token is expired
+    if (payload.exp * 1000 < Date.now()) {
+      return res.status(401).json({ error: 'Google token expired' });
+    }
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+
+    if (user) {
+      // Link Google ID if user exists by email but hasn't used Google yet
+      if (!user.googleId) {
+        user.googleId = googleId;
+        await user.save();
+      }
+    } else {
+      // Create new user
+      user = await User.create({
+        name,
+        email,
+        googleId,
+        company: '',
+        phone: '',
+      });
+    }
+
+    const tokens = generateTokens(user._id.toString(), user.role);
+    res.json({ user, ...tokens });
+  } catch (err) {
+    console.error('Google auth error:', err.message);
+    res.status(500).json({ error: 'Google authentication failed' });
+  }
+});
+
 // GET /api/auth/me
 router.get('/me', authenticate, async (req, res) => {
   try {

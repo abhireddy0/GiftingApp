@@ -12,6 +12,7 @@ import contactRoutes from './routes/contact.js';
 import kitRoutes from './routes/kits.js';
 import uploadRoutes from './routes/upload.js';
 import checkoutRoutes from './routes/checkout.js';
+import orderRoutes from './routes/orders.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -47,6 +48,7 @@ app.use('/api/contact', contactRoutes);
 app.use('/api/kits', kitRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/checkout', checkoutRoutes);
+app.use('/api/orders', orderRoutes);
 
 // Health check
 app.get('/api/health', (_req, res) => {
